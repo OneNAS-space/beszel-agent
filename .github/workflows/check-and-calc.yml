@@ -71,7 +71,7 @@ jobs:
           SRC_DIR="$(mktemp -d)"
           tar -xzf "$TARBALL" -C "$SRC_DIR" --strip-components=1
 
-          if [ -f patches/upstreamed-markers.txt ]; then
+          if [ -f .github/upstreamed-markers.txt ]; then
             while IFS='|' read -r pfile ffile pattern; do
               case "$pfile" in ''|\#*) continue ;; esac
               [ -f "patches/$pfile" ] || continue
@@ -79,7 +79,7 @@ jobs:
                 echo "🧹 $pfile is already in upstream v$LATEST_TAG ($ffile matches '$pattern'), removing."
                 git rm -q "patches/$pfile"
               fi
-            done < patches/upstreamed-markers.txt
+            done < .github/upstreamed-markers.txt
           fi
 
           for p in patches/*.patch; do
@@ -90,7 +90,7 @@ jobs:
               echo "🧹 $p is already applied in upstream v$LATEST_TAG (reverse applies), removing."
               git rm -q "$p"
             else
-              echo "❌ $p no longer applies to v$LATEST_TAG. Refresh the patch or add it to patches/upstreamed-markers.txt."
+              echo "❌ $p no longer applies to v$LATEST_TAG. Refresh the patch or add it to .github/upstreamed-markers.txt."
               git reset -q --hard HEAD
               exit 1
             fi
